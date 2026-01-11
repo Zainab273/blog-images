@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><title>Coranu | Professional Blog App</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<header>
+    <div class="logo" onclick="showSection('home')">Coranu<span>.</span></div>
+    <div class="nav-links">
+        <span class="nav-item active" id="nav-home" onclick="showSection('home')">Home</span>
+        <span class="nav-item" id="nav-profile" onclick="showSection('profile')">My Profile</span>
+        <button class="btn-primary" onclick="openBlogModal()">+ Write Post</button>
+        <button onclick="handleLogout()" style="background:none; border:none; cursor:pointer; color:red; font-weight:700;">Logout</button>
+    </div>
+</header>
+
+<div class="container">
+    <aside class="sidebar">
+        <h3>Blog Topics</h3>
+        <div class="cat-item active" id="cat-All" onclick="fetchBlogs('All')">All Stories</div>
+        <div class="cat-item" id="cat-Technology" onclick="fetchBlogs('Technology')">Technology</div>
+        <div class="cat-item" id="cat-Design" onclick="fetchBlogs('Design')">Design</div>
+        <div class="cat-item" id="cat-Work" onclick="fetchBlogs('Work')">Work</div>
+    </aside>
+
+    <main>
+        <section id="homeSection" class="section active">
+            <h1 style="font-size:3rem; font-weight:800; letter-spacing:-1.5px; margin-bottom:40px;">Thoughts & Stories<span>.</span></h1>
+            <div id="blogFeed" class="blog-grid"></div>
+        </section>
+
+        <section id="profileSection" class="section">
+            <div id="profileHero" class="profile-hero" style="background:white; padding:60px; border-radius:30px; text-align:center; box-shadow:var(--shadow); margin-bottom:40px;"></div>
+            <h2 style="font-weight: 800; margin-bottom: 25px;">My Published Stories</h2>
+            <div id="userBlogFeed" class="blog-grid"></div>
+        </section>
+    </main>
+</div>
+
+<!-- BLOG MODAL -->
+<div id="blogModal" class="modal">
+    <div class="modal-content">
+        <h2 id="modalTitle" style="margin-bottom:20px;">What's on your mind?</h2>
+        <input type="hidden" id="editBlogId">
+        <input type="text" id="postTitle" placeholder="Post Title">
+        <select id="postCategory">
+            <option value="Technology">Technology</option><option value="Design">Design</option><option value="Work">Work</option>
+        </select>
+        <input type="text" id="readTime" placeholder="e.g. 5 min read">
+        <input type="file" id="postImage" accept="image/*">
+        <textarea id="postContent" rows="8" placeholder="Tell your story..."></textarea>
+        <button class="btn-primary" id="saveBtn" style="width:100%" onclick="saveBlogPost()">Publish Now</button>
+        <button onclick="closeBlogModal()" style="width:100%; border:none; background:none; margin-top:10px; color:gray; cursor:pointer;">Cancel</button>
+    </div>
+</div>
+
+<!-- FULL VIEW MODAL -->
+<div id="viewModal" class="modal" style="background:white;">
+    <div class="modal-content" style="max-width:850px; height:100vh; border-radius:0; box-shadow:none; padding-top:60px;">
+        <button onclick="closeView()" style="position:fixed; top:20px; right:20px; background:#eee; border:none; padding:10px 20px; border-radius:50px; font-weight:800; cursor:pointer;">Close</button>
+        <div id="viewData"></div>
+    </div>
+</div>
+
+<script src="config.js"></script><script src="app.js"></script>
+</body>
+</html>

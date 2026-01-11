@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><title>Sign Up - Coranu</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="auth-page">
+    <div class="auth-card">
+        <div class="auth-logo">Coranu</div>
+        <h2 style="margin-bottom: 25px;">Join Community</h2>
+        <form id="signupForm">
+            <input type="text" id="name" placeholder="Full Name" required>
+            <input type="email" id="email" placeholder="Email Address" required>
+            <input type="password" id="password" placeholder="Password (min 6 chars)" required>
+            <button type="submit" class="btn-primary" style="width:100%">Sign Up</button>
+        </form>
+        <p style="margin-top:20px; color:gray">Already a member? <a href="login.html" style="color:var(--primary); font-weight:600; text-decoration:none;">Log In</a></p>
+    </div>
+    <script src="config.js"></script><script src="auth.js"></script>
+</body>
+</html>
