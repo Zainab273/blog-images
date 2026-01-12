@@ -1,70 +1,98 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8"><title>Coranu | Professional Blog App</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coranu | Neon Blog</title>
     <link rel="stylesheet" href="style.css">
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
+<div id="progressBar"></div>
+
 <header>
-    <div class="logo" onclick="showSection('home')">Coranu<span>.</span></div>
+    <div class="logo" onclick="showSection('home')">
+        <ion-icon name="planet" style="color:#00f3ff; font-size:1.8rem;"></ion-icon> Coranu<span>.</span>
+    </div>
+    
+    <div class="search-box">
+        <ion-icon name="search-outline" class="search-icon"></ion-icon>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search..." onkeyup="handleSearch()">
+    </div>
+
     <div class="nav-links">
-        <span class="nav-item active" id="nav-home" onclick="showSection('home')">Home</span>
-        <span class="nav-item" id="nav-profile" onclick="showSection('profile')">My Profile</span>
-        <button class="btn-primary" onclick="openBlogModal()">+ Write Post</button>
-        <button onclick="handleLogout()" style="background:none; border:none; cursor:pointer; color:red; font-weight:700;">Logout</button>
+        <span class="nav-item active" id="nav-home" onclick="showSection('home')">Feed</span>
+        <span class="nav-item hidden" id="nav-profile" onclick="showSection('profile')">Profile</span>
+        <button class="btn-primary" onclick="handleWriteClick()">+ Write</button>
+        <div id="authButtons"></div>
     </div>
 </header>
 
 <div class="container">
     <aside class="sidebar">
-        <h3>Blog Topics</h3>
-        <div class="cat-item active" id="cat-All" onclick="fetchBlogs('All')">All Stories</div>
-        <div class="cat-item" id="cat-Technology" onclick="fetchBlogs('Technology')">Technology</div>
-        <div class="cat-item" id="cat-Design" onclick="fetchBlogs('Design')">Design</div>
-        <div class="cat-item" id="cat-Work" onclick="fetchBlogs('Work')">Work</div>
+        <h3>Trending Topics</h3>
+        <div class="cat-item active" id="cat-All" onclick="fetchBlogs('All')">
+            <ion-icon name="infinite-outline"></ion-icon> Explore All
+        </div>
+        <div id="dynamicCategoryList"></div>
     </aside>
 
     <main>
         <section id="homeSection" class="section active">
-            <h1 style="font-size:3rem; font-weight:800; letter-spacing:-1.5px; margin-bottom:40px;">Thoughts & Stories<span>.</span></h1>
+            <h1 style="font-size:3rem; font-weight:800; margin-bottom:10px; color:white;">
+                Discover <span style="color:var(--neon-blue); text-shadow:0 0 20px var(--neon-blue);">Future</span>.
+            </h1>
+            <p style="color:var(--text-muted); margin-bottom:40px;">Read insights from the community.</p>
             <div id="blogFeed" class="blog-grid"></div>
         </section>
 
         <section id="profileSection" class="section">
-            <div id="profileHero" class="profile-hero" style="background:white; padding:60px; border-radius:30px; text-align:center; box-shadow:var(--shadow); margin-bottom:40px;"></div>
-            <h2 style="font-weight: 800; margin-bottom: 25px;">My Published Stories</h2>
+            <div id="profileHero" style="text-align:center; padding-bottom:30px; border-bottom:1px solid #222; margin-bottom:30px;"></div>
             <div id="userBlogFeed" class="blog-grid"></div>
         </section>
     </main>
 </div>
 
-<!-- BLOG MODAL -->
+<!-- BLOG MODAL (For Create & Edit) -->
 <div id="blogModal" class="modal">
     <div class="modal-content">
-        <h2 id="modalTitle" style="margin-bottom:20px;">What's on your mind?</h2>
+        <h2 style="margin-bottom:20px; color:var(--neon-blue);">Broadcast Signal</h2>
         <input type="hidden" id="editBlogId">
         <input type="text" id="postTitle" placeholder="Post Title">
-        <select id="postCategory">
-            <option value="Technology">Technology</option><option value="Design">Design</option><option value="Work">Work</option>
-        </select>
-        <input type="text" id="readTime" placeholder="e.g. 5 min read">
+        <input type="text" id="postCategory" placeholder="Category (e.g. Cyberpunk, Tech)">
         <input type="file" id="postImage" accept="image/*">
-        <textarea id="postContent" rows="8" placeholder="Tell your story..."></textarea>
-        <button class="btn-primary" id="saveBtn" style="width:100%" onclick="saveBlogPost()">Publish Now</button>
-        <button onclick="closeBlogModal()" style="width:100%; border:none; background:none; margin-top:10px; color:gray; cursor:pointer;">Cancel</button>
+        <textarea id="postContent" rows="10" placeholder="Write your story..."></textarea>
+        <div style="display:flex; gap:15px;">
+            <button class="btn-primary" id="saveBtn" style="flex:1" onclick="saveBlogPost()">Publish</button>
+            <button onclick="closeBlogModal()" class="btn-ghost" style="flex:1">Cancel</button>
+        </div>
     </div>
 </div>
 
-<!-- FULL VIEW MODAL -->
-<div id="viewModal" class="modal" style="background:white;">
-    <div class="modal-content" style="max-width:850px; height:100vh; border-radius:0; box-shadow:none; padding-top:60px;">
-        <button onclick="closeView()" style="position:fixed; top:20px; right:20px; background:#eee; border:none; padding:10px 20px; border-radius:50px; font-weight:800; cursor:pointer;">Close</button>
-        <div id="viewData"></div>
+<!-- PROFILE MODAL -->
+<div id="profileModal" class="modal">
+    <div class="modal-content">
+        <h2>Edit Profile</h2>
+        <input type="text" id="pName" placeholder="Full Name">
+        <textarea id="pBio" rows="4" placeholder="Bio"></textarea>
+        <input type="file" id="pAvatar">
+        <button class="btn-primary" onclick="saveProfile()" style="width:100%">Save Changes</button>
+        <button onclick="closeProfileModal()" class="btn-ghost" style="width:100%; margin-top:10px;">Cancel</button>
     </div>
 </div>
 
-<script src="config.js"></script><script src="app.js"></script>
+<!-- VIEW POST MODAL -->
+<div id="viewModal" class="modal">
+    <div class="modal-content" style="max-width:850px; background:transparent; border:none; box-shadow:none;">
+        <button onclick="closeView()" class="btn-ghost" style="margin-bottom:20px;">← Back</button>
+        <div id="viewData" style="background:#111; padding:40px; border-radius:24px; border:1px solid #333;"></div>
+    </div>
+</div>
+
+<div id="toastBox"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
